@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Neon Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #0d1117;
+            overflow: hidden;
+        }
+
+        /* Container da Calculadora */
+        .calculator {
+            background: rgba(20, 25, 35, 0.85);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.2),
+                        inset 0 0 15px rgba(255, 0, 128, 0.1);
+            border: 2px solid rgba(0, 242, 254, 0.3);
+            backdrop-filter: blur(10px);
+            width: 340px;
+        }
+
+        /* Tela Digital */
+        .display {
+            width: 100%;
+            height: 80px;
+            background-color: #05070a;
+            border: 2px solid rgba(255, 0, 128, 0.4);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 0 15px;
+            overflow: hidden;
+            box-shadow: inset 0 0 15px rgba(255, 0, 128, 0.3),
+                        0 0 10px rgba(255, 0, 128, 0.2);
+        }
+
+        /* Histórico menor em cima */
+        #previous-operation {
+            color: rgba(255, 0, 128, 0.6);
+            font-size: 0.9rem;
+            min-height: 18px;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 1px;
+        }
+
+        /* Número principal */
+        #current-operation {
+            color: #00f2fe;
+            font-size: 2rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(0, 242, 254, 0.8), 
+                         0 0 20px rgba(0, 242, 254, 0.5);
+            white-space: nowrap;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        /* Ocultar barra de rolagem do display */
+        #current-operation::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Grade de Botões */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* Estilo base dos Botões */
+        button {
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: rgba(30, 40, 55, 0.5);
+            color: #ffffff;
+        }
+
+        /* Efeito de Clique */
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Neon Ciano (Números e Pontos) */
+        .btn-number {
+            color: #00f2fe;
+            border-color: rgba(0, 242, 254, 0.3);
+        }
+        .btn-number:hover {
+            background: rgba(0, 242, 254, 0.15);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+            border-color: #00f2fe;
+        }
+
+        /* Neon Rosa/Magenta (Operadores) */
+        .btn-operator {
+            color: #ff0080;
+            border-color: rgba(255, 0, 128, 0.3);
+        }
+        .btn-operator:hover {
+            background: rgba(255, 0, 128, 0.15);
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.4);
+            border-color: #ff0080;
+        }
+
+        /* Botão de Igual (Destaque) */
+        .btn-equal {
+            background: rgba(0, 242, 254, 0.2);
+            color: #00f2fe;
+            border-color: #00f2fe;
+            grid-column: span 2; /* Ocupa duas colunas */
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+        }
+        .btn-equal:hover {
+            background: #00f2fe;
+            color: #0d1117;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+        }
+
+        /* Botão de Limpar (Destaque Rosa) */
+        .btn-clear {
+            color: #ff3333;
+            border-color: rgba(255, 51, 51, 0.3);
+        }
+        .btn-clear:hover {
+            background: rgba(255, 51, 51, 0.15);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.4);
+            border-color: #ff3333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display">
+            <div id="previous-operation"></div>
+            <div id="current-operation">0</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-clear" onclick="clearDisplay()">C</button>
+            <button class="btn-operator" onclick="appendOperator('/')">/</button>
+            <button class="btn-operator" onclick="appendOperator('*')">×</button>
+            <button class="btn-operator" onclick="deleteLast()">⌫</button>
+
+            <button class="btn-number" onclick="appendNumber('7')">7</button>
+            <button class="btn-number" onclick="appendNumber('8')">8</button>
+            <button class="btn-number" onclick="appendNumber('9')">9</button>
+            <button class="btn-operator" onclick="appendOperator('-')">-</button>
+
+            <button class="btn-number" onclick="appendNumber('4')">4</button>
+            <button class="btn-number" onclick="appendNumber('5')">5</button>
+            <button class="btn-number" onclick="appendNumber('6')">6</button>
+            <button class="btn-operator" onclick="appendOperator('+')">+</button>
+
+            <button class="btn-number" onclick="appendNumber('1')">1</button>
+            <button class="btn-number" onclick="appendNumber('2')">2</button>
+            <button class="btn-number" onclick="appendNumber('3')">3</button>
+            <button class="btn-number" onclick="appendNumber('.')">.</button>
+
+            <button class="btn-number" onclick="appendNumber('0')">0</button>
+            <button class="btn-equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const currentDisplay = document.getElementById('current-operation');
+        const previousDisplay = document.getElementById('previous-operation');
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = null;
+        let shouldResetDisplay = false;
+
+        function updateDisplay() {
+            currentDisplay.innerText = currentInput;
+            previousDisplay.innerText = previousInput;
+        }
+
+        function appendNumber(number) {
+            if (currentInput === '0' && number !== '.' || shouldResetDisplay) {
+                currentInput = number;
+                shouldResetDisplay = false;
+            } else {
+                if (number === '.' && currentInput.includes('.')) return; // Evita múltiplos pontos
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operator !== null && !shouldResetDisplay) calculate();
+            
+            // Substitui o sinal de multiplicação visual para o usuário
+            let visualOp = op === '*' ? '×' : op;
+            
+            previousInput = `${currentInput} ${visualOp}`;
+            operator = op;
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (operator === null || shouldResetDisplay) return;
+
+            let result;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            if (isNaN(prev) || ...isNaN(current)) return;
+
+            switch (operator) {
+                case '+':
+                    result = prev + current;
+                    break;
+                case '-':
+                    result = prev - current;
+                    break;
+                case '*':
+                    result = prev * current;
+                    break;
+                case '/':
+                    if (current === 0) {
+                        alert("Erro: Divisão por zero!");
+                        clearDisplay();
+                        return;
+                    }
+                    result = prev / current;
+                    break;
+                default:
+                    return;
+            }
+
+            // Arredonda para evitar problemas com floats (ex: 0.1 + 0.2)
+            currentInput = Math.round(result * 1000000) / 1000000;
+            currentInput = currentInput.toString();
+            operator = null;
+            previousInput = '';
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operator = null;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (shouldResetDisplay) return;
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
